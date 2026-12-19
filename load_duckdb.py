@@ -23,30 +23,32 @@ rows = list(zip(
 # Connect to DuckDB
 con = duckdb.connect("air_quality.duckdb")
 
-# Create raw table
+# Create raw table only once, the primary key is one row per hour
 con.execute("""
-    CREATE OR REPLACE TABLE raw_air_quality (
-        timestamp TIMESTAMP,
+    CREATE TABLE IF NOT EXISTS raw_air_quality (
+        timestamp TIMESTAMP PRIMARY KEY,
         pm2_5 DOUBLE,
         pm10 DOUBLE,
         us_aqi INTEGER
     )
 """)
 
-# Insert data
+# Count rows before, so we can see what changed
+before = con.execute("SELECT COUNT(*) FROM raw_air_quality").fetchone()[0]
+
+# Upsert: new hour -> insert, existing hour -> overwrite with newest values
 con.executemany("""
-    INSERT INTO raw_air_quality
+    INSERT OR REPLACE INTO raw_air_quality
     VALUES (?, ?, ?, ?)
 """, rows)
 
-# Verify
-result = con.execute ("""
-    SELECT * FROM raw_air_quality
-    ORDER BY timestamp
-    LIMIT 5
-""").fetchdf()
+# Count rows after, so we can see what changed
+after = con.execute("SELECT COUNT(*) FROM raw_air_quality").fetchone()[0]
 
-print(result)
-print(f"\nLoaded {len(rows)} records from {latest_file.name}")
+print(f"File: {latest_file.name}")
+print(f"Rows in file: {len(rows)}")
+print(f"Table before: {before}")
+print(f"Table after: {after}")
+print(f"New rows added: {after - before}")
 
 con.close()
