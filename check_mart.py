@@ -90,6 +90,16 @@ report(mismatches == 0,
        "Mart matches staging",
        f"{mismatches} mart mismatches")
 
+# 6. No missing dates (trends and moving averages need consecutive days)
+missing_days = con.execute("""
+    SELECT DATE_DIFF('day', MIN(observation_date), MAX(observation_date)) + 1 - COUNT(*)
+    FROM mart_daily_air_quality
+""").fetchone()[0]
+
+report(missing_days == 0,
+       "No missing dates",
+       f"{missing_days} missing dates")
+
 con.close()
 
 # Non-zero exit code tells the orchestrator that the checks failed

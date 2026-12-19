@@ -15,6 +15,7 @@ steps = [
     "run_staging.py",
     "run_mart.py",
     "check_mart.py",
+    "run_analytics.py",
 ]
 
 with open(log_dir / "pipeline.log", "a", encoding="utf-8") as log:

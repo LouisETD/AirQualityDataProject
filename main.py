@@ -1,7 +1,11 @@
+import sys
 import requests
 import json
 from pathlib import Path
 from datetime import datetime
+
+# Days to fetch (backfill). The default is 3, so a missed run recover itself
+days = int(sys.argv[1]) if len(sys.argv) > 1 else 3
 
 # API Configuration
 URL = "https://air-quality-api.open-meteo.com/v1/air-quality"
@@ -11,7 +15,7 @@ params = {
     "longitude": 106.8456,
     "hourly": "pm2_5,pm10,us_aqi",
     "timezone": "Asia/Jakarta",
-    "past_days": 1,
+    "past_days": days,
     "forecast_days": 0,
 }
 
