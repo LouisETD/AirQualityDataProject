@@ -1,6 +1,18 @@
+import sys
 import duckdb
 
+# Connect to DuckDB
 con = duckdb.connect("air_quality.duckdb", read_only=True)
+
+failures = 0
+
+def report(ok, pass_msg, fail_msg):
+    global failures
+    if ok:
+        print(f"PASS: {pass_msg}")
+    else:
+        print(f"FAIL: {fail_msg}")
+        failures += 1
 
 print("=== MART DATA QUALITY CHECK ===")
 
@@ -12,9 +24,9 @@ duplicates = con.execute("""
     HAVING COUNT(*) > 1
 """).fetchall()
 
-print("PASS: No duplicate daily records" if not duplicates
-      else f"FAIL: {len(duplicates)} duplicate groups")
-
+report(not duplicates,
+       "No duplicate daily records",
+       f"{len(duplicates)} duplicate groups")
 
 # 2. Completeness
 incomplete = con.execute("""
@@ -23,9 +35,9 @@ incomplete = con.execute("""
     WHERE total_hours != 24
 """).fetchall()
 
-print("PASS: All days have 24 hours" if not incomplete
-      else f"FAIL: {len(incomplete)} incomplete days")
-
+report(not incomplete,
+       "All days have 24 hours",
+       f"{len(incomplete)} incomplete days")
 
 # 3. Negative pollutants
 negative = con.execute("""
@@ -34,9 +46,9 @@ negative = con.execute("""
     WHERE pm2_5 < 0 OR pm10 < 0
 """).fetchone()[0]
 
-print("PASS: No negative pollutants" if negative == 0
-      else f"FAIL: {negative} negative pollutant records")
-
+report(negative == 0,
+       "No negative pollutants",
+       f"{negative} negative pollutant records")
 
 # 4. AQI range
 invalid_aqi = con.execute("""
@@ -45,8 +57,9 @@ invalid_aqi = con.execute("""
     WHERE us_aqi < 0 OR us_aqi > 500
 """).fetchone()[0]
 
-print("PASS: AQI values within 0-500" if invalid_aqi == 0
-      else f"FAIL: {invalid_aqi} invalid AQI records")
+report(invalid_aqi == 0,
+       "AQI values within 0-500",
+       f"{invalid_aqi} invalid AQI records")
 
 
 # 5. Mart consistency
@@ -73,7 +86,12 @@ mismatches = con.execute("""
         OR m.max_aqi != s.expected_max_aqi
 """).fetchone()[0]
 
-print("PASS: Mart matches staging" if mismatches == 0
-      else f"FAIL: {mismatches} mart mismatches")
+report(mismatches == 0,
+       "Mart matches staging",
+       f"{mismatches} mart mismatches")
 
 con.close()
+
+# Non-zero exit code tells the orchestrator that the checks failed
+if failures > 0:
+    sys.exit(1)

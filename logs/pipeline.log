@@ -1,0 +1,62 @@
+===== Pipeline start: 2026-12-19 13:08:04.349809 =====
+--- main.py
+Saved: data\raw\jakarta_air_quality_20261219_130806.json
+Records: 24
+--- load_duckdb.py
+File: jakarta_air_quality_20261219_130806.json
+Rows in file: 24
+Table before: 24
+Table after: 24
+New rows added: 0
+--- run_staging.py
+          observed_at observation_date     city  pm2_5  pm10  us_aqi
+0 2026-12-18 00:00:00       2026-12-18  Jakarta   94.1  95.2     153
+1 2026-12-18 01:00:00       2026-12-18  Jakarta   82.7  83.6     154
+2 2026-12-18 02:00:00       2026-12-18  Jakarta   75.0  75.9     155
+3 2026-12-18 03:00:00       2026-12-18  Jakarta   75.4  76.4     155
+4 2026-12-18 04:00:00       2026-12-18  Jakarta   77.3  78.2     155
+
+Staging records: 24
+--- run_mart.py
+=== DAILY AIR QUALITY MART ===
+observation_date    city  total_hours  avg_pm25  avg_pm10  max_pm25  max_pm10  avg_aqi  max_aqi  unhealthy_hours
+      2026-12-18 Jakarta           24     61.42      62.1     101.5     102.7   154.63      156               24
+--- check_mart.py
+=== MART DATA QUALITY CHECK ===
+PASS: No duplicate daily records
+PASS: All days have 24 hours
+PASS: No negative pollutants
+PASS: AQI values within 0-500
+PASS: Mart matches staging
+===== Pipeline done: 2026-12-19 13:08:10.641365 =====
+===== Pipeline start: 2026-12-19 13:11:42.037024 =====
+--- main.py
+Saved: data\raw\jakarta_air_quality_20261219_131143.json
+Records: 24
+--- load_duckdb.py
+File: jakarta_air_quality_20261219_131143.json
+Rows in file: 24
+Table before: 24
+Table after: 24
+New rows added: 0
+--- run_staging.py
+          observed_at observation_date     city  pm2_5  pm10  us_aqi
+0 2026-12-18 00:00:00       2026-12-18  Jakarta   94.1  95.2     153
+1 2026-12-18 01:00:00       2026-12-18  Jakarta   82.7  83.6     154
+2 2026-12-18 02:00:00       2026-12-18  Jakarta   75.0  75.9     155
+3 2026-12-18 03:00:00       2026-12-18  Jakarta   75.4  76.4     155
+4 2026-12-18 04:00:00       2026-12-18  Jakarta   77.3  78.2     155
+
+Staging records: 24
+--- run_mart.py
+=== DAILY AIR QUALITY MART ===
+observation_date    city  total_hours  avg_pm25  avg_pm10  max_pm25  max_pm10  avg_aqi  max_aqi  unhealthy_hours
+      2026-12-18 Jakarta           24     61.42      62.1     101.5     102.7   154.63      156               24
+--- check_mart.py
+=== MART DATA QUALITY CHECK ===
+PASS: No duplicate daily records
+PASS: All days have 24 hours
+PASS: No negative pollutants
+PASS: AQI values within 0-500
+PASS: Mart matches staging
+===== Pipeline done: 2026-12-19 13:11:49.136784 =====
